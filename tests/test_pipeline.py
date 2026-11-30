@@ -85,7 +85,7 @@ def _roboflow_export(root: Path, names: list[str]) -> Path:
 
 def test_import_custom_keeps_empty_images(tmp_path):
     src = _roboflow_export(tmp_path / "export", ["Tomato", "jar"])
-    info = import_yolo(src, tmp_path / "custom", "fridge", "custom")
+    info = import_yolo(src, tmp_path / "custom", "table", "custom")
     assert info["images"] == 2 and info["boxes"] == {"tomato": 1} and info["unmapped_classes"] == ["jar"]
     assert read_labels(tmp_path / "custom" / "labels" / "ds-002-01_jpg.rf.def.txt") == []
 
@@ -106,9 +106,9 @@ def test_scene_of_survives_roboflow_renaming():
 
 
 def test_splits_are_deterministic_and_public_never_test():
-    assert assign_split("custom", "fridge/ds-001", 0) == assign_split("custom", "fridge/ds-001", 0)
+    assert assign_split("custom", "table/ds-001", 0) == assign_split("custom", "table/ds-001", 0)
     assert {assign_split("public", f"oi/{i}", 0) for i in range(500)} == {"train", "val"}
-    custom = [assign_split("custom", f"fridge/ds-{i:03d}", 0) for i in range(2000)]
+    custom = [assign_split("custom", f"table/ds-{i:03d}", 0) for i in range(2000)]
     assert 0.65 < custom.count("train") / 2000 < 0.75 and custom.count("test") > 200
 
 
@@ -119,7 +119,7 @@ def test_build_keeps_scenes_together(tmp_path):
             stem = f"ab-{scene:03d}-{shot:02d}"
             make_image(custom / "images" / f"{stem}.jpg")
             write_labels(custom / "labels" / f"{stem}.txt", [Box(scene % 25, .5, .5, .3, .3)])
-    write_source_info(custom, name="fridge", kind="custom")
+    write_source_info(custom, name="table", kind="custom")
     public = tmp_path / "public"
     for i in range(20):
         make_image(public / "images" / f"oi_{i}.jpg")
@@ -145,7 +145,7 @@ def test_small_custom_set_still_gets_val_and_test(tmp_path):
     for scene in range(4):
         make_image(custom / "images" / f"ab-{scene:03d}-00.jpg")
         write_labels(custom / "labels" / f"ab-{scene:03d}-00.txt", [Box(0, .5, .5, .3, .3)])
-    write_source_info(custom, name="fridge", kind="custom")
+    write_source_info(custom, name="table", kind="custom")
     for seed in range(10):
         splits = build([custom], tmp_path / f"ds{seed}", seed=seed, link="copy")["splits"]
         assert {"train", "val", "test"} <= set(splits)

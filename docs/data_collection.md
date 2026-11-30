@@ -2,7 +2,7 @@
 
 MealLens scans ingredients **laid out on an open table**: a dining table, desk or kitchen counter,
 seen from above or at an angle. That is the domain the demo runs in, so it is the domain we
-collect, label and test on. (Fridge scenes may come later; they would use exactly the same rules.)
+collect, label and test on. Fridge scenes are out of scope.
 
 ## What each data source is for
 

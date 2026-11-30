@@ -1,8 +1,8 @@
 # MealLens AI
 
 Training pipeline for the MealLens ingredient detector: a YOLO11 model fine-tuned to find 25 common
-kitchen ingredients in one photo (for now, ingredients laid out on a table). It produces an ONNX model that the FastAPI backend
-(`fridgelens-backend`) runs on CPU, plus the SQL that registers it in Supabase.
+kitchen ingredients laid out on a table, in one photo. It produces an ONNX model that the FastAPI
+backend (`fridgelens-backend`) runs on CPU, plus the SQL that registers it in Supabase.
 
 ```
 Open Images (17 classes) ─┐
@@ -46,7 +46,7 @@ pip install -r requirements.txt   # plus torch, preinstalled on Kaggle/Colab
 
 python -m meallens_ai classes
 python -m meallens_ai download-openimages --out data/sources/openimages --max-per-class 400
-python -m meallens_ai import-yolo ~/Downloads/roboflow-export --out data/sources/fridge --name fridge --kind custom
+python -m meallens_ai import-yolo ~/Downloads/roboflow-export --out data/sources/table --name table --kind custom
 python -m meallens_ai build-dataset data/sources/* --out data/meallens
 python -m meallens_ai check-dataset data/meallens
 
@@ -63,7 +63,8 @@ python -m meallens_ai prelabel --weights runs/baseline-yolo11s/weights/best.pt -
 - **Scene-level splits.** Custom photos are split 70/15/15 by scene, read from the file name
   (`ds-014-03.jpg` belongs to scene `ds-014`), so near-identical shots never sit in both train and
   test. Splits come from a hash of the scene id, so adding photos never moves existing ones.
-- **Test set = real fridges only.** Public images go 90/10 to train/val and never to test.
+- **Test set = our own table photos only.** Public images go 90/10 to train/val and never to
+  test.
 - **One threshold, chosen on val.** `tune-threshold` picks the confidence with the best macro F1
   on val; `evaluate --conf` applies it unchanged to test.
 - **Metrics** (proposal §4.1): per-class and macro precision, recall and F1 at that threshold
@@ -95,7 +96,7 @@ one thing at a time, so each gain can be attributed.
 ```python
 from meallens_ai.onnx_infer import Detector
 detector = Detector("exports/meallens-yolo11s-v1.onnx")
-detector("fridge.jpg")  # [Detection(class_index=18, label='egg', confidence=0.91, x_min=..., ...)]
+detector("table.jpg")  # [Detection(class_index=18, label='egg', confidence=0.91, x_min=..., ...)]
 ```
 
 ## Tests

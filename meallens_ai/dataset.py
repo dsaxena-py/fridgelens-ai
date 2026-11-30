@@ -200,7 +200,7 @@ def check(dataset: Path, min_train_instances: int = 50) -> dict:
         if "val" in stats["splits"] and instances["val"][n] == 0:
             stats["warnings"].append(f"{n}: no validation boxes, so its val metrics are undefined")
         if "test" in stats["splits"] and instances["test"][n] == 0:
-            stats["warnings"].append(f"{n}: no test boxes in the fridge test set")
+            stats["warnings"].append(f"{n}: no test boxes in the test set")
     return stats
 
 

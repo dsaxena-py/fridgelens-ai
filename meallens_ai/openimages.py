@@ -3,7 +3,7 @@
 Uses the FiftyOne dataset zoo, which fetches only the images that contain the requested classes.
 Every downloaded image keeps the boxes of *all* our Open Images classes, not only the one it was
 fetched for. Open Images is not exhaustively labelled for our other classes (an apple photo may
-show an unlabelled onion), which is one more reason the custom fridge set matters.
+show an unlabelled onion), which is one more reason our own table photos matter.
 """
 
 from __future__ import annotations
