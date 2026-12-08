@@ -23,6 +23,9 @@ def train(config: Path, overrides: dict | None = None) -> Path:
     from ultralytics import YOLO
 
     cfg = load_config(config, overrides)
+    # Ultralytics 8.4 puts a relative project under its own runs_dir/<task>/ (runs/detect/runs/...);
+    # make it absolute so weights land in <cwd>/runs/<name>, where the README and notebook look.
+    cfg["project"] = str(Path(cfg.get("project") or "runs").resolve())
     model = YOLO(cfg.pop("model"))
     model.train(**cfg)
     save_dir = Path(model.trainer.save_dir)
