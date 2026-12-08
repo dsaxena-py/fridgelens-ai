@@ -11,7 +11,7 @@ import yaml
 
 from . import classes
 from .metrics import Pred, Truth, score, sweep
-from .yolo_io import list_images, read_labels
+from .yolo_io import list_images, predict_in_batches, read_labels
 
 
 def _split_dir(data_yaml: Path, split: str) -> tuple[Path, Path]:
@@ -32,8 +32,7 @@ def collect_predictions(weights: Path, data_yaml: Path, split: str, imgsz: int =
     images = list_images(images_dir)
     model = YOLO(str(weights))
     pairs = []
-    for image, result in zip(images, model.predict([str(p) for p in images], conf=min_conf, iou=nms_iou,
-                                                    imgsz=imgsz, stream=True, verbose=False, device=device)):
+    for image, result in predict_in_batches(model, images, conf=min_conf, iou=nms_iou, imgsz=imgsz, device=device):
         b = result.boxes
         preds = [Pred(int(c), float(s), tuple(map(float, xy)))
                  for c, s, xy in zip(b.cls.tolist(), b.conf.tolist(), b.xyxyn.tolist())]

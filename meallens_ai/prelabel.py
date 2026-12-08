@@ -12,7 +12,7 @@ from pathlib import Path
 import yaml
 
 from . import classes
-from .yolo_io import Box, list_images, write_labels
+from .yolo_io import Box, list_images, predict_in_batches, write_labels
 
 
 def prelabel(weights: Path, images_dir: Path, out: Path, conf: float = 0.4, imgsz: int = 640, device=None) -> dict:
@@ -23,8 +23,7 @@ def prelabel(weights: Path, images_dir: Path, out: Path, conf: float = 0.4, imgs
     model = YOLO(str(weights))
     (out / "images").mkdir(parents=True, exist_ok=True)
     total = 0
-    for image, result in zip(images, model.predict([str(p) for p in images], conf=conf, imgsz=imgsz,
-                                                    stream=True, verbose=False, device=device)):
+    for image, result in predict_in_batches(model, images, conf=conf, imgsz=imgsz, device=device):
         boxes = [Box(int(c), *map(float, xywh)) for c, xywh in zip(result.boxes.cls.tolist(), result.boxes.xywhn.tolist())]
         shutil.copy2(image, out / "images" / image.name)
         write_labels(out / "labels" / f"{image.stem}.txt", boxes)

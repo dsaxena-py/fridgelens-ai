@@ -88,3 +88,14 @@ def valid_box(b: Box, min_size: float = 0.002) -> bool:
     eps = 1e-6
     return (b.w > min_size and b.h > min_size and x0 >= -eps and y0 >= -eps
             and x1 <= 1 + eps and y1 <= 1 + eps)
+
+
+def predict_in_batches(model, images: list[Path], batch: int = 16, **kwargs):
+    """Yield (image, result) for each image, running the model `batch` images at a time.
+
+    Ultralytics 8.4 runs a list of paths as ONE batch (its `batch` argument does not split it), so a
+    whole split at once runs out of GPU memory.
+    """
+    for i in range(0, len(images), batch):
+        chunk = images[i:i + batch]
+        yield from zip(chunk, model.predict([str(p) for p in chunk], stream=True, verbose=False, **kwargs))
