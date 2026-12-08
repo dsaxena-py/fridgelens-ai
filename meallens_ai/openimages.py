@@ -40,6 +40,11 @@ def download(out: Path, max_per_class: int = 400, split: str = "train", cache_di
     import fiftyone as fo
     import fiftyone.zoo as foz
 
+    if cache_dir:
+        # Set the zoo folder in the config: passing dataset_dir= to load_zoo_dataset also hands it
+        # to the importer, which gets its own dataset_dir, and FiftyOne 1.22 then fails.
+        fo.config.dataset_zoo_dir = str(cache_dir)
+
     oi_map = classes.openimages_map()
     out = Path(out)
     counts: Counter = Counter()
@@ -60,7 +65,6 @@ def download(out: Path, max_per_class: int = 400, split: str = "train", cache_di
             seed=seed,
             only_matching=False,
             dataset_name=name,
-            dataset_dir=str(cache_dir) if cache_dir else None,
         )
         for sample in ds:
             stem = "oi_" + Path(sample.filepath).stem
